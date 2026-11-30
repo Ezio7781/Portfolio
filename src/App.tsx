@@ -1,191 +1,864 @@
-import { useState } from 'react';
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
-import { projects, type Project } from './content/projects';
+import { useState, useEffect } from 'react';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  Briefcase,
+  Check,
+  Code2,
+  Compass,
+  Copy,
+  ExternalLink,
+  Github,
+  GraduationCap,
+  Layers,
+  Linkedin,
+  Mail,
+  MapPin,
+  Menu,
+  Palette,
+  Phone,
+  Sparkles,
+  Terminal,
+  TrendingUp,
+  X,
+} from 'lucide-react';
+import {
+  projects,
+  experiences,
+  education,
+  certifications,
+  skillCategories,
+  personalPrinciples,
+} from './content/projects';
 
 const navigation = [
-  { href: '#work', label: 'Work' },
-  { href: '#practice', label: 'Capabilities' },
-  { href: '#about', label: 'About' },
+  { href: '#work', label: 'Selected Work' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#skills', label: 'Skills & Stack' },
+  { href: '#about', label: 'Philosophy' },
   { href: '#contact', label: 'Contact' },
 ];
 
-const capabilities = [
-  {
-    id: 'acquisition',
-    number: '01',
-    title: 'Acquisition',
-    summary: 'Bring the right people into the journey.',
-    detail: 'Audience research, paid campaign planning, lead generation and acquisition economics. The starting point is understanding who the offer is for and where intent begins.',
-  },
-  {
-    id: 'conversion',
-    number: '02',
-    title: 'Conversion',
-    summary: 'Make the next step clear and useful.',
-    detail: 'Landing pages, user experience, funnel friction and lead qualification. Improve the journey by finding where people hesitate, then making a focused change.',
-  },
-  {
-    id: 'systems',
-    number: '03',
-    title: 'Systems',
-    summary: 'Make good work easier to repeat.',
-    detail: 'CRM integrations, AI-assisted workflows, automation and internal tools. Put the operational detail in place so a qualified lead can move forward reliably.',
-  },
-  {
-    id: 'measurement',
-    number: '04',
-    title: 'Measurement',
-    summary: 'Learn from what actually happens.',
-    detail: 'Analytics, attribution, funnel analysis, acquisition cost and experiments. Measurement connects the customer journey back to a decision about what to improve.',
-  },
-];
-
-const skillGroups = [
-  { title: 'Growth & analytics', skills: 'Acquisition strategy, lead generation, conversion optimisation, funnel analysis, CAC, campaign measurement' },
-  { title: 'Engineering', skills: 'AngularJS, Angular, React, Next.js, JavaScript, Node.js, Express, HTML, CSS, API integrations' },
-  { title: 'AI & automation', skills: 'LLM integration, structured information extraction, AI-assisted workflows, CRM automation' },
-  { title: 'Product & design', skills: 'UX/UI, Figma, wireframing, prototyping, branding, graphic design, video editing' },
-  { title: 'Data & delivery', skills: 'Excel exports, dashboard development, Git, deployment and hosting workflows' },
-];
-
-const principles = [
-  'Start with the business problem.',
-  'Understand the user journey before optimising it.',
-  'Build the smallest useful solution.',
-  'Measure behaviour, not assumptions.',
-  'Automate repetition where it creates value.',
-  'Iterate when the evidence gives you a reason.',
-];
-
-// Replace these placeholders with verified destinations before publishing.
-const CONTACT_EMAIL = 'ahaq7805@gmail.com';
+const contactEmail = 'ahaq7805@gmail.com';
+const contactPhone = '+91 89754 36349';
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeCapability, setActiveCapability] = useState(capabilities[0]);
+  const [activeCategory, setActiveCategory] = useState<'all' | 'web' | 'growth' | 'data' | 'brand'>('all');
+  const [copied, setCopied] = useState(false);
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
+  const [istTime, setIstTime] = useState<string>('Bengaluru, IST');
+
+  useEffect(() => {
+    const updateTime = () => {
+      try {
+        const timeStr = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        }).format(new Date());
+        setIstTime(`${timeStr} IST`);
+      } catch {
+        setIstTime('Bengaluru, India');
+      }
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleCopyEmail = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    navigator.clipboard?.writeText(contactEmail).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    }).catch(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    });
+  };
+
+  const filteredProjects = activeCategory === 'all'
+    ? projects
+    : projects.filter((p) => p.category === activeCategory);
 
   return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
+    <div className="site-canvas">
+      <a className="skip-link" href="#main">Skip to main content</a>
+
+      {/* Ambient Noise & Depth Layer */}
+      <div className="ambient-background" aria-hidden="true">
+        <div className="ambient-mesh ambient-mesh-1" />
+        <div className="ambient-mesh ambient-mesh-2" />
+        <div className="ambient-grid" />
+      </div>
+
+      {/* Header */}
       <header className="site-header">
-        <div className="header-inner">
-          <a className="wordmark" href="#top" aria-label="Abdul Haq, home"><span className="wordmark-mark">AH</span><span>Abdul Haq</span></a>
-          <nav className="desktop-nav" aria-label="Main navigation">
-            {navigation.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+        <div className="header-inner page-width">
+          <a className="brand-signature" href="#top" aria-label="Abdul Haq — Growth Engineer">
+            <div className="signature-mark">
+              <span>AH</span>
+              <div className="signature-beacon" />
+            </div>
+            <div className="signature-text">
+              <span className="signature-name">Abdul Haq</span>
+              <span className="signature-title">Growth · Creative · Tech</span>
+            </div>
+          </a>
+
+          <nav className="desktop-nav" aria-label="Primary Navigation">
+            {navigation.map((item) => (
+              <a key={item.href} href={item.href} className="nav-link">
+                {item.label}
+              </a>
+            ))}
           </nav>
-          <a className="header-contact" href="#contact">Let’s talk <ArrowUpRight size={15} aria-hidden="true" /></a>
-          <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={21} /> : <Menu size={21} />}
-          </button>
+
+          <div className="header-cta-group">
+            <button
+              type="button"
+              className={`copy-pill ${copied ? 'is-copied' : ''}`}
+              onClick={handleCopyEmail}
+              title="Copy email to clipboard"
+            >
+              {copied ? <Check size={13} className="text-emerald" /> : <Copy size={13} />}
+              <span>{copied ? 'Copied Email' : 'ahaq7805@gmail.com'}</span>
+            </button>
+
+            <a className="btn-primary" href="#contact">
+              <span>Let’s Talk</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+
+            <button
+              className="mobile-menu-trigger"
+              type="button"
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
-        <nav id="mobile-navigation" className={`mobile-nav${menuOpen ? ' is-open' : ''}`} aria-label="Mobile navigation" aria-hidden={!menuOpen}>
-          {navigation.map((item) => <a key={item.href} href={item.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>{item.label}<ArrowUpRight size={16} /></a>)}
+
+        {/* Mobile Nav */}
+        <nav
+          className={`mobile-menu-drawer ${menuOpen ? 'is-open' : ''}`}
+          aria-label="Mobile Navigation"
+          aria-hidden={!menuOpen}
+        >
+          <div className="mobile-menu-content">
+            {navigation.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="mobile-nav-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>{item.label}</span>
+                <ArrowRight size={16} />
+              </a>
+            ))}
+            <div className="mobile-menu-footer">
+              <button
+                type="button"
+                className="mobile-copy-button"
+                onClick={handleCopyEmail}
+              >
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span>{copied ? 'Email Copied!' : 'Copy ahaq7805@gmail.com'}</span>
+              </button>
+              <a
+                href="#contact"
+                className="btn-primary mobile-cta-btn"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>Get In Touch</span>
+                <ArrowUpRight size={15} />
+              </a>
+            </div>
+          </div>
         </nav>
       </header>
 
       <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
-          <div className="hero-inner page-width">
-            <div className="hero-copy">
-              <p className="eyebrow"><span className="status-dot" /> Growth engineer <span className="eyebrow-divider">/</span> Abdul Haq</p>
-              <h1 id="hero-title">I build the<br />systems <span>behind</span><br />growth<span className="hero-period">.</span></h1>
-              <p className="hero-description">Connecting acquisition, product, automation and engineering to make growth work beyond the first click.</p>
-              <div className="hero-actions">
-                <a className="button button-dark" href="#work">Explore my work <ArrowDownRight size={17} /></a>
-                <a className="text-link" href="#contact">Get in touch <ArrowUpRight size={16} /></a>
+        {/* HERO SECTION */}
+        <section className="hero-section" id="top">
+          <div className="page-width hero-container">
+            <div className="hero-content">
+              <div className="hero-badge">
+                <span className="live-pulse" />
+                <span className="hero-badge-location">Bengaluru, India</span>
+                <span className="hero-badge-sep">/</span>
+                <span className="hero-badge-role">Growth & Marketing · Creative Design · Technology</span>
+              </div>
+
+              <h1 className="hero-headline">
+                I build the systems where <span className="highlight-craft">creative execution</span>,{' '}
+                <span className="highlight-code">code</span>, and{' '}
+                <span className="highlight-growth">growth</span> collide.
+              </h1>
+
+              <p className="hero-subheading">
+                Multidisciplinary professional with <strong>8+ years of experience</strong> across graphic design,
+                digital content, sales and business operations, complemented by hands-on execution in growth initiatives,
+                web engineering, and AI-enabled solutions. Currently <strong>Growth Engineer at Skyrise Education</strong>.
+              </p>
+
+              <div className="hero-actions-deck">
+                <a className="btn-primary btn-large" href="#work">
+                  <span>Explore Selected Work</span>
+                  <ArrowDown size={15} />
+                </a>
+
+                <button
+                  type="button"
+                  className="btn-secondary btn-large"
+                  onClick={handleCopyEmail}
+                >
+                  {copied ? <Check size={15} className="text-emerald" /> : <Copy size={15} />}
+                  <span>{copied ? 'Email Copied!' : 'Copy Contact Email'}</span>
+                </button>
+
+                <a
+                  className="btn-ghost"
+                  href="https://linkedin.com/in/ab7781dul"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Linkedin size={15} />
+                  <span>LinkedIn</span>
+                </a>
+
+                <a
+                  className="btn-ghost"
+                  href="https://github.com/Ezio7781"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Github size={15} />
+                  <span>GitHub</span>
+                </a>
               </div>
             </div>
-            <div className="hero-graphic" aria-label="A growth system connecting acquisition, conversion, systems and measurement">
-              <div className="graphic-topline"><span>GROWTH / 001</span><span>CONNECTED PRACTICE</span></div>
-              <div className="system-orbit orbit-one" />
-              <div className="system-orbit orbit-two" />
-              <div className="system-core"><span>THE</span><strong>GROWTH<br />SYSTEM</strong><small>LEARN / BUILD / REPEAT</small></div>
-              <span className="orbit-label orbit-acquisition"><i /> Acquisition</span>
-              <span className="orbit-label orbit-conversion"><i /> Conversion</span>
-              <span className="orbit-label orbit-systems"><i /> Systems</span>
-              <span className="orbit-label orbit-measurement"><i /> Measurement</span>
-              <span className="graphic-index index-a">01</span><span className="graphic-index index-b">04</span>
-              <div className="graphic-foot"><span>ONE JOURNEY</span><ArrowRight size={14} /><span>CONTINUOUS FEEDBACK</span></div>
-            </div>
-              <div className="hero-bottom"><span>GROWTH ENGINEERING <b>·</b> MULTIDISCIPLINARY BY DESIGN</span><a href="#work">Scroll to explore <ArrowDown size={14} /></a></div>
-          </div>
-        </section>
 
-        <section className="work-section section-pad" id="work" aria-labelledby="work-title">
-          <div className="page-width">
-            <div className="section-heading work-heading">
-              <div><p className="eyebrow">Selected work <span className="eyebrow-divider">/</span> 2020—now</p><h2 id="work-title">Work that connects<br /><em>the whole journey.</em></h2></div>
-              <p className="section-intro">A mix of shipped contributions, internal tools and product work. No invented metrics; just the problem, the work and what is known.</p>
-            </div>
-            <div className="project-list">
-              {projects.map((project) => <Project key={project.number} project={project} />)}
-            </div>
-          </div>
-        </section>
+            {/* Interactive "Now in Bengaluru" Bento Terminal */}
+            <div className="hero-bento">
+              <div className="bento-card live-status-card">
+                <div className="bento-header">
+                  <div className="terminal-dots">
+                    <span className="dot dot-red" />
+                    <span className="dot dot-yellow" />
+                    <span className="dot dot-green" />
+                  </div>
+                  <div className="terminal-title">
+                    <Terminal size={12} />
+                    <span>abdul-haq.growth — 2026.1</span>
+                  </div>
+                </div>
 
-        <section className="practice-section section-pad" id="practice" aria-labelledby="practice-title">
-          <div className="page-width">
-            <div className="section-heading practice-heading">
-              <div><p className="eyebrow">How I think about growth <span className="eyebrow-divider">/</span> 04 parts</p><h2 id="practice-title">Not a funnel.<br /><em>A working system.</em></h2></div>
-              <p className="section-intro">Each part changes the others. Better measurement informs the next campaign; better systems give people a more consistent journey.</p>
-            </div>
-            <div className="practice-layout">
-              <div className="capability-map" role="group" aria-label="Explore the four parts of my growth practice">
-                <div className="map-connector connector-horizontal" /><div className="map-connector connector-vertical" />
-                {capabilities.map((capability) => <button key={capability.id} className={`capability-node node-${capability.id}${activeCapability.id === capability.id ? ' is-active' : ''}`} type="button" aria-pressed={activeCapability.id === capability.id} onClick={() => setActiveCapability(capability)}><span>{capability.number}</span><strong>{capability.title}</strong><small>{capability.summary}</small></button>)}
-                <span className="map-center">THE<br />JOURNEY</span>
+                <div className="bento-body">
+                  <div className="status-row">
+                    <div className="status-label">
+                      <MapPin size={13} className="text-emerald" />
+                      <span>Location</span>
+                    </div>
+                    <div className="status-value">
+                      <span>Bengaluru, India</span>
+                      <small className="time-badge">{istTime}</small>
+                    </div>
+                  </div>
+
+                  <div className="status-row">
+                    <div className="status-label">
+                      <Briefcase size={13} className="text-emerald" />
+                      <span>Active Role</span>
+                    </div>
+                    <div className="status-value">
+                      <strong>Growth Engineer</strong>
+                      <span>Skyrise Education, Bengaluru</span>
+                    </div>
+                  </div>
+
+                  <div className="status-row">
+                    <div className="status-label">
+                      <GraduationCap size={13} className="text-emerald" />
+                      <span>Education</span>
+                    </div>
+                    <div className="status-value">
+                      <span>BCA (2023–2026)</span>
+                      <span>IFIM College, Bengaluru</span>
+                    </div>
+                  </div>
+
+                  <div className="status-row">
+                    <div className="status-label">
+                      <Code2 size={13} className="text-emerald" />
+                      <span>Core Arsenal</span>
+                    </div>
+                    <div className="status-value tag-cloud">
+                      <span className="mini-tag">React.js</span>
+                      <span className="mini-tag">AngularJS</span>
+                      <span className="mini-tag">Python</span>
+                      <span className="mini-tag">TeleCRM</span>
+                      <span className="mini-tag">Meta Ads</span>
+                      <span className="mini-tag">Illustrator</span>
+                    </div>
+                  </div>
+
+                  <div className="status-footer">
+                    <div className="availability-indicator">
+                      <span className="pulse-ping" />
+                      <span>Open for Growth & Engineering Roles</span>
+                    </div>
+                    <a href="#contact" className="status-action-link">
+                      Let’s connect <ArrowRight size={12} />
+                    </a>
+                  </div>
+                </div>
               </div>
-              <div className="capability-detail" aria-live="polite"><span className="detail-number">{activeCapability.number} / 04</span><h3>{activeCapability.title}</h3><p>{activeCapability.detail}</p><span className="detail-rule" /></div>
+            </div>
+          </div>
+
+          {/* Metrics Strip */}
+          <div className="page-width metrics-strip">
+            <div className="metric-cell">
+              <span className="metric-number">8+</span>
+              <span className="metric-label">Years of Multidisciplinary Execution (Design, Ops & Code)</span>
+            </div>
+            <div className="metric-cell">
+              <span className="metric-number">3</span>
+              <span className="metric-label">Live Educational Websites Shipped (Skyrise, Drona & Avanti)</span>
+            </div>
+            <div className="metric-cell">
+              <span className="metric-number">Omni</span>
+              <span className="metric-label">Lead Workflows Handled via TeleCRM, Meta Ads & WhatsApp</span>
+            </div>
+            <div className="metric-cell">
+              <span className="metric-number">60%</span>
+              <span className="metric-label">Reported Café Profitability Gain via Growth Operations</span>
             </div>
           </div>
         </section>
 
-        <section className="capabilities-section section-pad" aria-labelledby="skills-title">
-          <div className="page-width skills-layout">
-            <div className="skills-intro"><p className="eyebrow">Tools & disciplines <span className="eyebrow-divider">/</span> Applied in context</p><h2 id="skills-title">Broad enough<br />to <em>connect.</em></h2><p>I work across disciplines where they meet in a real problem. This is a practical toolkit, not a claim to expert depth in everything.</p></div>
-            <div className="skill-list">{skillGroups.map((group, index) => <div className="skill-row" key={group.title}><span className="skill-index">0{index + 1}</span><h3>{group.title}</h3><p>{group.skills}</p></div>)}</div>
+        {/* FEATURED WORK SECTION */}
+        <section className="work-section section-padding" id="work">
+          <div className="page-width">
+            <div className="section-head-deck">
+              <div>
+                <div className="section-pill">
+                  <Sparkles size={12} />
+                  <span>Selected Case Studies · 2018 — 2026</span>
+                </div>
+                <h2 className="section-title">
+                  Real business problems.<br />
+                  <em className="font-editorial">Engineered solutions.</em>
+                </h2>
+              </div>
+              <p className="section-narrative">
+                From multi-brand web platforms and automated TeleCRM pipelines to internal analytics dashboards and AI-assisted tools.
+              </p>
+            </div>
+
+            {/* Category Filter Tabs */}
+            <div className="category-filter-bar">
+              <button
+                type="button"
+                className={`filter-tab ${activeCategory === 'all' ? 'is-active' : ''}`}
+                onClick={() => setActiveCategory('all')}
+              >
+                <span>All Projects</span>
+                <span className="tab-count">{projects.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`filter-tab ${activeCategory === 'web' ? 'is-active' : ''}`}
+                onClick={() => setActiveCategory('web')}
+              >
+                <Code2 size={13} />
+                <span>Web & Portals</span>
+                <span className="tab-count">
+                  {projects.filter((p) => p.category === 'web').length}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`filter-tab ${activeCategory === 'data' ? 'is-active' : ''}`}
+                onClick={() => setActiveCategory('data')}
+              >
+                <TrendingUp size={13} />
+                <span>Data & AI Tools</span>
+                <span className="tab-count">
+                  {projects.filter((p) => p.category === 'data').length}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`filter-tab ${activeCategory === 'growth' ? 'is-active' : ''}`}
+                onClick={() => setActiveCategory('growth')}
+              >
+                <Briefcase size={13} />
+                <span>Growth & Ops</span>
+                <span className="tab-count">
+                  {projects.filter((p) => p.category === 'growth').length}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`filter-tab ${activeCategory === 'brand' ? 'is-active' : ''}`}
+                onClick={() => setActiveCategory('brand')}
+              >
+                <Palette size={13} />
+                <span>Brand & Visuals</span>
+                <span className="tab-count">
+                  {projects.filter((p) => p.category === 'brand').length}
+                </span>
+              </button>
+            </div>
+
+            {/* Project Showcase Grid */}
+            <div className="projects-grid">
+              {filteredProjects.map((project) => {
+                const isExpanded = expandedProjectId === project.id;
+                return (
+                  <article
+                    key={project.id}
+                    id={project.id}
+                    className={`project-card ${project.image ? 'has-media' : ''} ${isExpanded ? 'is-expanded' : ''}`}
+                  >
+                    <div className="card-topline">
+                      <div className="topline-left">
+                        <span className="project-num">{project.number}</span>
+                        <span className="topline-sep">/</span>
+                        <span className="project-client">{project.client}</span>
+                      </div>
+                      <div className="topline-right">
+                        <span className="project-cat-badge">{project.categoryLabel}</span>
+                        <span className="project-year">{project.year}</span>
+                      </div>
+                    </div>
+
+                    <div className="card-content-layout">
+                      <div className="card-main-info">
+                        <h3 className="project-card-title">{project.title}</h3>
+                        <p className="project-tagline">{project.tagline}</p>
+                        <p className="project-body-desc">{project.description}</p>
+
+                        {/* Impact Highlights */}
+                        <div className="project-metrics-row">
+                          {project.metrics.map((metric) => (
+                            <span key={metric} className="metric-chip">
+                              <Check size={11} className="text-emerald" />
+                              <span>{metric}</span>
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Tech Stack Chips */}
+                        <div className="tech-stack-row">
+                          {project.stack.map((tech) => (
+                            <span key={tech} className="tech-chip">{tech}</span>
+                          ))}
+                        </div>
+
+                        {/* Actions */}
+                        <div className="card-action-bar">
+                          {project.url && (
+                            <a
+                              href={project.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn-card-link"
+                            >
+                              <span>Visit {project.linkLabel || 'Live Site'}</span>
+                              <ExternalLink size={13} />
+                            </a>
+                          )}
+
+                          <button
+                            type="button"
+                            className="btn-expand-case"
+                            onClick={() =>
+                              setExpandedProjectId(isExpanded ? null : project.id)
+                            }
+                          >
+                            <span>{isExpanded ? 'Hide Breakdown' : 'Case Study Breakdown'}</span>
+                            <ArrowDown
+                              size={13}
+                              className={`expand-arrow ${isExpanded ? 'rotate-180' : ''}`}
+                            />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Visual Preview / Logo Display */}
+                      {project.image && (
+                        <div className="card-media-panel">
+                          <div className="media-preview-box">
+                            <img
+                              src={project.image}
+                              alt={project.imageAlt || project.title}
+                              className="project-preview-img"
+                              loading="lazy"
+                            />
+                            <div className="media-preview-caption">
+                              <span>Official Emblem Architecture</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Expandable Case Study Deep Dive */}
+                    {isExpanded && (
+                      <div className="expanded-deep-dive">
+                        <div className="deep-dive-grid">
+                          <div className="deep-dive-column">
+                            <span className="deep-dive-title">The Business Need</span>
+                            <p>{project.need}</p>
+                          </div>
+                          <div className="deep-dive-column">
+                            <span className="deep-dive-title">What I Built</span>
+                            <p>{project.built}</p>
+                          </div>
+                          <div className="deep-dive-column">
+                            <span className="deep-dive-title">Outcome & Impact</span>
+                            <p>{project.outcome}</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        <section className="about-section section-pad" id="about" aria-labelledby="about-title">
-          <div className="page-width about-layout">
-            <div className="about-marker"><span>AH</span><small>DESIGN →<br />SYSTEMS →<br />GROWTH</small></div>
-            <div className="about-copy"><p className="eyebrow">A little context <span className="eyebrow-divider">/</span> About</p><h2 id="about-title">Visual thinking.<br /><em>Built to work.</em></h2><p className="about-lead">I came to digital work through visual design. More than six years in graphic design taught me how much a clear visual decision can change the way a message lands.</p><p>Over time, that practice moved into websites, product interfaces, automation and growth systems. I like being close to the whole problem: understanding the journey, shaping the experience, building what is needed and learning from how it is used.</p><p>The common thread is practical curiosity: make the complex easier to act on, then improve it with evidence.</p></div>
+        {/* EXPERIENCE & CAREER JOURNEY */}
+        <section className="experience-section section-padding" id="experience">
+          <div className="page-width">
+            <div className="section-head-deck">
+              <div>
+                <div className="section-pill">
+                  <Briefcase size={12} />
+                  <span>Professional Experience · 2018 — Present</span>
+                </div>
+                <h2 className="section-title">
+                  8+ years of growth,<br />
+                  <em className="font-editorial">creative execution & operations.</em>
+                </h2>
+              </div>
+              <p className="section-narrative">
+                Proven track record supporting lead-generation and CRM workflows, improving marketing assets and website experiences, and building internal tools for operational visibility.
+              </p>
+            </div>
+
+            <div className="timeline-container">
+              {experiences.map((exp, index) => (
+                <div key={exp.id} className="timeline-entry">
+                  <div className="timeline-marker">
+                    <div className="timeline-dot" />
+                    {index < experiences.length - 1 && <div className="timeline-line" />}
+                  </div>
+
+                  <div className="timeline-card">
+                    <div className="timeline-header">
+                      <div>
+                        <div className="timeline-role-row">
+                          <h3 className="timeline-role">{exp.role}</h3>
+                          {exp.badge && <span className="current-badge">{exp.badge}</span>}
+                        </div>
+                        <span className="timeline-company">{exp.company}</span>
+                      </div>
+                      <div className="timeline-meta">
+                        <span className="timeline-period">{exp.period}</span>
+                        <span className="timeline-loc">{exp.location}</span>
+                      </div>
+                    </div>
+
+                    <p className="timeline-desc">{exp.description}</p>
+
+                    <ul className="timeline-bullets">
+                      {exp.highlights.map((h, i) => (
+                        <li key={i}>{h}</li>
+                      ))}
+                    </ul>
+
+                    <div className="timeline-tags">
+                      {exp.tags.map((tag) => (
+                        <span key={tag} className="timeline-tag">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Education & Certifications Dual Grid */}
+            <div className="edu-cert-container">
+              <div className="education-spotlight">
+                <div className="education-icon-box">
+                  <GraduationCap size={28} className="text-emerald" />
+                </div>
+                <div className="education-content">
+                  <span className="edu-eyebrow">Academic Education</span>
+                  <h3 className="edu-degree">{education.degree}</h3>
+                  <span className="edu-inst">{education.institution} · {education.period}</span>
+                  <p className="edu-desc">
+                    Comprehensive computer applications curriculum covering software engineering, database systems (MongoDB, SQL), web application architecture, and AI-enabled software engineering.
+                  </p>
+                  <div className="edu-focus-tags">
+                    {education.focus.map((f) => (
+                      <span key={f} className="edu-chip">{f}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="certifications-deck">
+                <div className="cert-head">
+                  <Award size={22} className="text-emerald" />
+                  <div>
+                    <span className="cert-eyebrow">Continuous Learning</span>
+                    <h3 className="cert-title">Verified Certifications</h3>
+                  </div>
+                </div>
+                <div className="cert-cards-list">
+                  {certifications.map((cert) => (
+                    <div key={cert.name} className="cert-card">
+                      <div className="cert-card-top">
+                        <span className="cert-badge">Verified</span>
+                        <span className="cert-name">{cert.name}</span>
+                      </div>
+                      <span className="cert-focus">{cert.focus}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="principles-section section-pad" aria-labelledby="principles-title">
-          <div className="page-width principles-layout"><div className="principles-heading"><p className="eyebrow">Working principles <span className="eyebrow-divider">/</span> A repeatable practice</p><h2 id="principles-title">A way of<br /><em>working.</em></h2></div><ol className="principle-list">{principles.map((principle, index) => <li key={principle}><span>0{index + 1}</span><p>{principle}</p><ArrowUpRight size={15} aria-hidden="true" /></li>)}</ol></div>
+        {/* SKILLS & TOOL ARSENAL */}
+        <section className="skills-section section-padding" id="skills">
+          <div className="page-width">
+            <div className="section-head-deck">
+              <div>
+                <div className="section-pill">
+                  <Layers size={12} />
+                  <span>Core Skills & Tooling</span>
+                </div>
+                <h2 className="section-title">
+                  Hands-on toolkit across<br />
+                  <em className="font-editorial">growth, design & engineering.</em>
+                </h2>
+              </div>
+              <p className="section-narrative">
+                Every tool here represents real-world execution — driving leads, automating handoffs, designing visual identities, and deploying web applications.
+              </p>
+            </div>
+
+            <div className="skills-bento-grid">
+              {skillCategories.map((cat, idx) => (
+                <div key={cat.title} className="skill-bento-card">
+                  <div className="skill-card-top">
+                    <span className="skill-card-idx">0{idx + 1}</span>
+                    <h3 className="skill-card-title">{cat.title}</h3>
+                  </div>
+                  <p className="skill-card-sub">{cat.subtitle}</p>
+
+                  <div className="skill-pill-wrap">
+                    {cat.skills.map((skill) => (
+                      <div key={skill.name} className="interactive-skill-pill">
+                        <span className="skill-pill-dot" />
+                        <span>{skill.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="page-width contact-inner"><p className="eyebrow"><span className="status-dot" /> Contact <span className="eyebrow-divider">/</span> Abdul Haq</p><h2 id="contact-title">Have a growth<br />problem worth <em>solving?</em></h2><p>Founders, product teams, marketing leaders and thoughtful collaborators: tell me what you’re working through.</p><a className="button button-lime" href={`mailto:${CONTACT_EMAIL}?subject=Let%E2%80%99s%20talk%20growth`}>Email Abdul <ArrowUpRight size={17} /></a><div className="contact-links"><a className="contact-email" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><a className="contact-email" href="https://www.linkedin.com/in/ab7781dul/" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={13} aria-hidden="true" /></a></div></div>
+        {/* GUIDING PRINCIPLES */}
+        <section className="about-section section-padding" id="about">
+          <div className="page-width">
+            <div className="section-head-deck">
+              <div>
+                <div className="section-pill">
+                  <Compass size={12} />
+                  <span>Work Ethic & Mindset</span>
+                </div>
+                <h2 className="section-title">
+                  How I think.<br />
+                  <em className="font-editorial">How I execute.</em>
+                </h2>
+              </div>
+              <p className="section-narrative">
+                Creative execution with technical problem-solving and a business-focused approach.
+              </p>
+            </div>
+
+            <div className="principles-grid">
+              {personalPrinciples.map((principle) => (
+                <div key={principle.number} className="principle-card">
+                  <span className="principle-num">{principle.number}</span>
+                  <h3 className="principle-title">{principle.title}</h3>
+                  <p className="principle-desc">{principle.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT SECTION */}
+        <section className="contact-section" id="contact">
+          <div className="page-width contact-wrap">
+            <div className="contact-main">
+              <div className="section-pill pill-light">
+                <span className="live-pulse" />
+                <span>Let’s Build Something Impactful</span>
+              </div>
+
+              <h2 className="contact-title">
+                Ready to accelerate your growth initiatives or{' '}
+                <em className="font-editorial">web platform?</em>
+              </h2>
+
+              <p className="contact-desc">
+                Whether you need a Growth Engineer to optimize lead funnels and TeleCRM pipelines, or a versatile builder to deliver high-converting web apps and branding assets — let’s connect.
+              </p>
+
+              <div className="contact-actions">
+                <a
+                  className="btn-primary btn-large btn-contact-direct"
+                  href={`mailto:${contactEmail}?subject=Growth%20Engineering%20Opportunity%20-%20Abdul%20Haq`}
+                >
+                  <Mail size={16} />
+                  <span>Send Direct Email</span>
+                  <ArrowUpRight size={15} />
+                </a>
+
+                <button
+                  type="button"
+                  className="btn-secondary btn-large"
+                  onClick={handleCopyEmail}
+                >
+                  {copied ? <Check size={16} className="text-emerald" /> : <Copy size={16} />}
+                  <span>{copied ? 'Email Copied!' : 'Copy Email Address'}</span>
+                </button>
+              </div>
+
+              <div className="contact-details-grid">
+                <div className="detail-item">
+                  <span className="detail-label">
+                    <Mail size={12} className="text-emerald" style={{ display: 'inline', marginRight: 5 }} />
+                    Direct Email
+                  </span>
+                  <a href={`mailto:${contactEmail}`} className="detail-value">{contactEmail}</a>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label">
+                    <Phone size={12} className="text-emerald" style={{ display: 'inline', marginRight: 5 }} />
+                    Direct Phone
+                  </span>
+                  <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className="detail-value">{contactPhone}</a>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label">Base Location</span>
+                  <span className="detail-value">Bengaluru, Karnataka, India</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label">Engagement Modes</span>
+                  <span className="detail-value">On-Site · Hybrid · Remote Worldwide</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="contact-channels-deck">
+              <span className="channels-title">Online Channels & Profiles</span>
+              <div className="channel-links">
+                <a
+                  href="https://linkedin.com/in/ab7781dul"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="channel-card"
+                >
+                  <div className="channel-icon-box">
+                    <Linkedin size={18} />
+                  </div>
+                  <div className="channel-info">
+                    <span className="channel-name">LinkedIn</span>
+                    <span className="channel-handle">linkedin.com/in/ab7781dul</span>
+                  </div>
+                  <ArrowUpRight size={14} className="channel-arrow" />
+                </a>
+
+                <a
+                  href="https://github.com/Ezio7781"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="channel-card"
+                >
+                  <div className="channel-icon-box">
+                    <Github size={18} />
+                  </div>
+                  <div className="channel-info">
+                    <span className="channel-name">GitHub</span>
+                    <span className="channel-handle">github.com/Ezio7781</span>
+                  </div>
+                  <ArrowUpRight size={14} className="channel-arrow" />
+                </a>
+
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="channel-card"
+                >
+                  <div className="channel-icon-box">
+                    <Mail size={18} />
+                  </div>
+                  <div className="channel-info">
+                    <span className="channel-name">Direct Mail</span>
+                    <span className="channel-handle">{contactEmail}</span>
+                  </div>
+                  <ArrowUpRight size={14} className="channel-arrow" />
+                </a>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
-      <footer className="site-footer"><div className="page-width footer-inner"><a className="wordmark" href="#top"><span className="wordmark-mark">AH</span><span>Abdul Haq</span></a><span>Growth Engineer <b>·</b> Design, systems & growth</span><a href="#top">Back to top <ArrowUpRight size={14} /></a><span>© {new Date().getFullYear()} Abdul Haq</span></div></footer>
-    </>
-  );
-}
 
-function Project({ project }: { project: Project }) {
-  return (
-    <article className={`project project-${project.visual}`}>
-      <div className="project-topline"><span>{project.number} <b>/</b> {project.client}</span><span>{project.category}</span></div>
-      <div className="project-main">
-        <div className="project-copy"><p className="project-label">CASE STUDY <span>·</span> CONTRIBUTION</p><h3>{project.title}</h3><p className="project-description">{project.description}</p><dl className="project-notes"><div><dt>Context</dt><dd>{project.context}</dd></div><div><dt>My role</dt><dd>{project.role}</dd></div><div><dt>Approach & execution</dt><dd>{project.execution}</dd></div><div><dt>Outcome & reflection</dt><dd>{project.outcome} {project.reflection}</dd></div></dl></div>
-        <ProjectVisual type={project.visual} label={project.label} />
-      </div>
-    </article>
-  );
-}
+      {/* FOOTER */}
+      <footer className="site-footer">
+        <div className="page-width footer-inner">
+          <div className="footer-left">
+            <span className="footer-logo">AH</span>
+            <div>
+              <span className="footer-name">Abdul Haq</span>
+              <span className="footer-sub">Growth Engineer · Creative Design · Technology · Bengaluru</span>
+            </div>
+          </div>
 
-function ProjectVisual({ type, label }: { type: string; label: string }) {
-  return <div className={`project-visual visual-${type}`} aria-label={label} role="img"><div className="visual-label">{label}</div>
-    {type === 'system' && <div className="system-visual"><div className="system-route"><span>01 / DISCOVER</span><i /><span>02 / ATTRACT</span><i /><span>03 / QUALIFY</span><i /><span>04 / FOLLOW UP</span></div><div className="system-visual-core">ONE CONNECTED<br />LEAD JOURNEY</div><div className="system-visual-foot"><span>CAMPAIGN</span><span>WEBSITE</span><span>CRM</span><span>SALES TOOL</span></div></div>}
-    {type === 'resume' && <div className="resume-visual"><div className="resume-file"><span className="file-type">PDF</span><strong>Candidate<br />resume</strong><small>UNSTRUCTURED INPUT</small><div className="file-lines"><i /><i /><i /></div></div><ArrowRight className="resume-arrow" size={25} /><div className="resume-record"><span className="record-head">CANDIDATE RECORD <b>→</b></span><span>Name <i>Structured field</i></span><span>Contact <i>Normalised</i></span><span>Experience <i>Extracted</i></span><span>Export <i>.xlsx</i></span></div></div>}
-    {type === 'dashboard' && <div className="dash-visual"><div className="dash-head"><span>TEAM OVERVIEW</span><span>PERIOD <b>MONTH TO DATE</b></span></div><div className="dash-summary"><div><small>COUNSELLOR ACTIVITY</small><strong>Performance</strong></div><div><small>ADMISSIONS</small><strong>Progress</strong></div><div><small>SALES PIPELINE</small><strong>Visibility</strong></div></div><div className="dash-table"><div><b>COUNSELLOR</b><b>LEADS</b><b>ADMISSIONS</b><b>STAGE</b></div><div><span>Team member</span><span>—</span><span>—</span><span>In progress</span></div><div><span>Team member</span><span>—</span><span>—</span><span>In progress</span></div><div><span>Team member</span><span>—</span><span>—</span><span>In progress</span></div></div></div>}
-    {type === 'web' && <div className="web-visual"><div className="web-browser"><div className="browser-bar"><i /><i /><i /><span>EDUCATION / WEB EXPERIENCE 01</span></div><div className="web-page"><span>LEARN WITH PURPOSE</span><strong>Make the<br />next step clear.</strong><i /><div className="web-page-bottom"><b>PROGRAMME OVERVIEW</b><b>ENQUIRE ↗</b></div></div></div><span className="web-caption">WEBSITE PROJECT / 01 OF 02</span></div>}
-    {type === 'web-two' && <div className="web-two-visual"><div className="web-two-window"><div className="web-two-nav"><span className="web-two-mark">S.</span><span>STUDY <b>PROGRAMMES</b> ABOUT</span><i>ENQUIRE ↗</i></div><div className="web-two-hero"><div><small>FIND YOUR NEXT DIRECTION</small><strong>Build what<br /><em>comes next.</em></strong><span>Explore programmes designed around your ambitions.</span><b>EXPLORE PROGRAMMES <ArrowRight size={11} /></b></div><div className="web-two-shape"><span>LEARN<br />FORWARD</span><i /></div></div><div className="web-two-bottom"><span>PROGRAMMES</span><span>SUPPORT</span><span>YOUR NEXT STEP →</span></div></div><span className="web-caption">WEBSITE PROJECT / 02 OF 02</span></div>}
-    {type === 'brand' && <div className="identity-board"><div className="identity-main"><div className="identity-heading"><span>IDENTITY STUDY / 01</span><span>SELF-DIRECTED</span></div><div className="identity-logo"><span className="identity-symbol"><i /><i /><i /></span><strong>FORM<span>/</span>FIELD</strong></div><div className="identity-tagline">A visual language for ideas in motion.</div><div className="identity-rule" /><div className="identity-wordmark">Ff <span>PRIMARY MARK / WORDMARK</span></div><div className="identity-colors"><i /><i /><i /><i /><span>COLOUR SYSTEM / TYPE / MARK</span></div></div><div className="identity-campaign"><span>CAMPAIGN APPLICATION / A</span><strong>MAKE<br />ROOM<br /><em>TO GROW.</em></strong><div className="campaign-shape"><i /><b>01</b></div><small>CONCEPT ARTWORK<br />NOT A CLIENT CAMPAIGN</small></div></div>}
-  </div>;
+          <div className="footer-center">
+            <span>© {new Date().getFullYear()} Abdul Haq. Built with craft, code & business clarity.</span>
+          </div>
+
+          <div className="footer-right">
+            <a href="#top" className="back-to-top">
+              <span>Back to Top</span>
+              <ArrowUpRight size={13} />
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
 }
